@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Vitals — Nikhil Garg</title>
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;background:#FAFAF8;color:#1A1A1A;line-height:1.5;-webkit-font-smoothing:antialiased}
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;background:#FAFAF8;border-bottom:0.5px solid #E4E2DA}
+.topbar-logo{font-size:15px;font-weight:600;letter-spacing:-0.3px;color:#1A1A1A}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-name{font-size:13px;color:#6B6962}
+.banner{margin:16px 24px 0;padding:10px 14px;background:#F4F3EF;border-radius:10px;font-size:11px;color:#6B6962;line-height:1.5}
+.banner strong{color:#1A1A1A;font-weight:500}
+.page{padding:20px 24px 40px;max-width:1400px;margin:0 auto}
+.pg-title{font-size:20px;font-weight:500;color:#1A1A1A;letter-spacing:-0.3px}
+.pg-sub{font-size:12px;color:#8A8880;margin-top:3px}
+.score-row{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+.spill{padding:5px 12px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;border:1.5px solid transparent;transition:border-color 0.12s,opacity 0.12s,font-weight 0.1s;user-select:none}
+.spill:hover{opacity:0.85}
+.spill.active{border-color:currentColor;font-weight:600}
+.sp-ok{background:#E1F5EE;color:#085041}
+.sp-watch{background:#FEF3E2;color:#7C4B00}
+.sp-attn{background:#FEF0EB;color:#7A2F1A}
+.sp-n{font-size:15px;font-weight:500}
+.search-wrap{margin-top:14px}
+.search-wrap input{width:100%;padding:9px 14px;font-size:13px;border-radius:10px;border:0.5px solid #D8D6CE;background:#FFFFFF;color:#1A1A1A;outline:none;font-family:inherit;transition:border-color 0.12s}
+.search-wrap input::placeholder{color:#B4B2A9}
+.search-wrap input:focus{border-color:#A8A6A0}
+/* ── VIEW TABS ── */
+.view-tabs{display:flex;gap:0;margin-top:18px;border-bottom:0.5px solid #E4E2DA}
+.vt{padding:8px 18px;font-size:13px;font-weight:400;color:#8A8880;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px;font-family:inherit;transition:color 0.1s}
+.vt.active{color:#1A1A1A;font-weight:500;border-bottom-color:#1A1A1A}
+.vt:hover{color:#1A1A1A}
+.view-panel{display:none;padding-top:20px}
+.view-panel.active{display:block}
+/* ── CATEGORY TABS ── */
+.tabs-outer{margin-top:16px;border-bottom:0.5px solid #E4E2DA}
+.tabs{display:flex;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:12px;font-weight:400;color:#8A8880;border:none;border-bottom:2px solid transparent;margin-bottom:-0.5px;background:transparent;cursor:pointer;white-space:nowrap;border-radius:6px 6px 0 0;transition:background 0.1s,color 0.1s;font-family:inherit}
+.tab:hover{color:#1A1A1A;background:#F4F3EF}
+.tab.active{font-weight:500;color:#1A1A1A;background:#FFFFFF;border:0.5px solid #E4E2DA;border-bottom-color:#FFFFFF;margin-bottom:-1px}
+.sec{display:none;padding-top:20px}
+.sec.active{display:block}
+.sec-desc{font-size:12px;color:#8A8880;margin-bottom:16px;line-height:1.6}
+/* ── GRID & CARDS ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:start}
+.card{background:#FFFFFF;border:0.5px solid #E4E2DA;border-radius:14px;padding:14px 14px 10px;display:flex;flex-direction:column}
+.c-name{font-size:10px;font-weight:500;color:#B4B2A9;text-transform:uppercase;letter-spacing:.05em;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.c-desc{font-size:11px;color:#8A8880;line-height:1.45;height:52px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin-top:4px;flex-shrink:0}
+.c-val-row{display:flex;align-items:baseline;gap:5px;height:38px;margin-top:8px;flex-shrink:0}
+.c-val{font-size:28px;font-weight:500;line-height:1;letter-spacing:-0.5px}
+.c-unit{font-size:11px;color:#8A8880;padding-bottom:2px}
+.val-ok{color:#1D9E75}.val-watch{color:#C47B00}.val-attn{color:#C0430F}.val-na{color:#B4B2A9}
+.c-status-row{display:flex;align-items:center;gap:5px;height:20px;margin-top:2px;flex-shrink:0;font-size:11px}
+.st-ok{color:#1D9E75}.st-watch{color:#C47B00}.st-attn{color:#C0430F}.st-na{color:#B4B2A9}
+.c-sep{color:#D8D6CE}.tr-good{color:#1D9E75}.tr-bad{color:#C0430F}.tr-flat{color:#B4B2A9}
+.chart-box{height:76px;margin-top:10px;flex-shrink:0;position:relative}
+.chart-box svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.c-foot{font-size:10px;color:#B4B2A9;line-height:1.5;min-height:42px;max-height:42px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin-top:8px;padding-top:8px;border-top:0.5px solid #F0EEE8;flex-shrink:0}
+/* ── Not Measured Cards ── */
+.card-nm{background:#F5F4F1;border:0.5px dashed #D4D2CB;opacity:0.85}
+.card-nm .c-name{color:#C0BEB6}
+.card-nm .c-desc{color:#C8C6BE}
+.card-nm .c-val-row{margin-top:8px}
+.card-nm .c-val{font-size:18px;color:#C8C6BE}
+.card-nm .c-unit{color:#C8C6BE}
+.nm-hint{font-size:10px;color:#B4B2A9;font-style:italic;margin-top:2px;height:20px;line-height:20px}
+.card-nm .c-foot{color:#C0BEB6;border-top-color:#E4E2DA}
+/* ── DETAIL TABLE CONTAINER ── */
+.detail-wrap{overflow-x:auto}
+/* ── DETAIL TABLE STYLES (from original) ── */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F7F5F0;--cream2:#EFECE5;--ink:#1A1814;--ink2:#4A4740;--ink3:#8A8780;
+  --ok-c:#1B6B52;--ok-bg:rgba(27,107,82,.09);
+  --watch-c:#7D5400;--watch-bg:rgba(125,84,0,.08);
+  --miss-c:#8B2C10;--miss-bg:rgba(139,44,16,.07);
+  --scan-c:#3730A3;--scan-bg:rgba(55,48,163,.06);
+  --border:#E0DDD6;--border2:#EEEAE3;
+  --serif:'Georgia',serif;--sans:system-ui,sans-serif;--mono:'Courier New',monospace;
+}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);font-size:13px;padding:28px 24px;max-width:1100px;margin:0 auto}
+h1{font-family:var(--serif);font-size:26px;font-weight:400;letter-spacing:-.3px;margin-bottom:4px}
+.subtitle{color:var(--ink2);margin-bottom:24px;font-size:12px}
+
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.card{background:#fff;border:0.5px solid var(--border);border-radius:12px;padding:14px 18px;min-width:120px}
+.cn{font-size:26px;font-weight:600;line-height:1}
+.cl{font-size:10px;color:var(--ink2);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.card-match .cn{color:var(--ok-c)}
+.card-close .cn{color:var(--watch-c)}
+.card-miss  .cn{color:var(--miss-c)}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;align-items:center;margin-bottom:18px;padding:10px 14px;background:#fff;border:0.5px solid var(--border);border-radius:10px}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:10px;height:10px;border-radius:2px}
+
+.ok-banner{background:var(--ok-bg);border:0.5px solid var(--ok-c);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:var(--ok-c);font-weight:500}
+.mismatch-section{background:#fff;border:0.5px solid #FBBFB0;border-radius:12px;padding:16px;margin-bottom:20px}
+.mismatch-section h3{font-size:13px;font-weight:600;color:var(--miss-c);margin-bottom:10px}
+.mismatch-section table{width:100%;border-collapse:collapse;font-size:12px}
+.mismatch-section th{padding:6px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--miss-c);border-bottom:1px solid #FDDDD7}
+.mismatch-section td{padding:7px 10px;border-bottom:0.5px solid #FDDDD7}
+
+.table-wrap{overflow-x:auto;border-radius:12px;border:0.5px solid var(--border)}
+table{width:100%;border-collapse:collapse;background:#fff}
+thead th{padding:10px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);background:var(--cream2);border-bottom:1px solid var(--border);white-space:nowrap;text-align:center}
+thead th:first-child{text-align:left}
+.cat-header td{background:var(--cream2);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);padding:9px 14px;border-top:1.5px solid var(--border)}
+.name-cell{padding:9px 14px;min-width:180px;vertical-align:top;border-bottom:0.5px solid var(--border2)}
+.name-cell strong{font-size:13px;display:block;color:var(--ink)}
+.unit{font-size:10px;color:var(--ink3);font-family:var(--mono)}
+.desc{font-size:11px;color:var(--ink2);display:block;margin-top:2px;line-height:1.3}
+.cell{padding:8px 10px;text-align:center;vertical-align:top;border-left:0.5px solid var(--border2);border-bottom:0.5px solid var(--border2);min-width:115px}
+.cell-match   {background:var(--ok-bg)}
+.cell-close   {background:var(--watch-bg)}
+.cell-mismatch{background:var(--miss-bg)}
+.cell-missing {background:#F5F5F3}
+.cell-empty   {color:#ccc;background:#FAFAF8}
+.cell-new     {background:#EEF6FF}
+.scanned      {background:var(--scan-bg)!important}
+.gv{display:block;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink)}
+.nv{display:block;font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:2px}
+.nv::before{content:'↳ ';font-size:9px;color:var(--ink3)}
+.badge{display:inline-block;font-size:9px;padding:2px 5px;border-radius:4px;margin-top:4px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.badge-match  {background:rgba(27,107,82,.12);color:var(--ok-c)}
+.badge-close  {background:rgba(125,84,0,.10);color:var(--watch-c)}
+.badge-miss   {background:rgba(139,44,16,.10);color:var(--miss-c)}
+.badge-missing{background:#eee;color:#999}
+.badge-scan   {background:rgba(55,48,163,.10);color:var(--scan-c)}
+.flag-h{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px;background:rgba(139,44,16,.1);color:var(--miss-c);font-weight:600}
+.flag-l{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:4px;background:rgba(55,48,163,.1);color:var(--scan-c);font-weight:600}
+.mono{font-family:var(--mono)}
+tr:hover .cell{filter:brightness(.97)}
+.ratio-row td{border-top:1px dashed var(--border)}
+.ratio-row .name-cell{background:#f5f7ff}
+.foot{font-size:11px;color:var(--ink3);margin-top:14px;line-height:1.5}
+.loinc{display:inline-block;font-size:9px;font-family:var(--mono);color:#6B7280;background:#F3F4F6;border:0.5px solid #D1D5DB;border-radius:3px;padding:1px 4px;margin-top:3px;cursor:default}
+.loinc-none{color:#ccc;background:transparent;border-color:transparent}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">Vitals</span>
+  <div class="topbar-right">
+    <span class="topbar-name" id="user-name"></span>
+  </div>
+</div>
+
+<div class="banner" id="dashboard-banner">
+  <strong id="banner-date">Last updated: —</strong>
+  &nbsp;·&nbsp; <span id="banner-count">—</span> markers tracked
+  &nbsp;·&nbsp; Ranges are general clinical guidelines, not personalised medical advice
+</div>
+
+<div class="page">
+  <p class="pg-title" id="pg-title">Health timeline</p>
+  <p class="pg-sub" id="pg-sub"></p>
+  <div class="score-row" id="score-row"></div>
+
+  <!-- View toggle: Overview / Detail Table -->
+  <div class="view-tabs">
+    <button class="vt active" onclick="switchView('overview',this)">Overview</button>
+    <button class="vt" onclick="switchView('detail',this)">Full Blood Work Table</button>
+  </div>
+
+  <div class="view-panel active" id="vp-overview">
+    <div class="search-wrap">
+      <input type="text" id="srch" placeholder="Search biomarker…" autocomplete="off"/>
+    </div>
+    <div class="tabs-outer" id="tabs-outer">
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div id="s-blood"    class="sec active"></div>
+    <div id="s-cardio"   class="sec"></div>
+    <div id="s-diabetes" class="sec"></div>
+    <div id="s-liver"    class="sec"></div>
+    <div id="s-kidney"   class="sec"></div>
+    <div id="s-thyroid"  class="sec"></div>
+    <div id="s-hormones" class="sec"></div>
+    <div id="s-nutrients"class="sec"></div>
+    <div id="s-cancer"   class="sec"></div>
+    <div id="fv" style="display:none"></div>
+  </div>
+
+  <div class="view-panel" id="vp-detail">
+    <div class="detail-wrap">
+      
+
+<h1>Extraction Stress Test</h1>
+<p class="subtitle">Nikhil Garg &nbsp;·&nbsp; 25 Mar 2026 13:58 &nbsp;·&nbsp; pdfplumber re-extraction vs gold-standard values</p>
+
+<div class="summary">
+  <div class="card"><div class="cn">216</div><div class="cl">Compared</div></div>
+  <div class="card card-match"><div class="cn">209 <span style="font-size:14px;font-weight:400;color:#aaa">(96.8%)</span></div><div class="cl">✓ Exact match</div></div>
+  <div class="card card-close"><div class="cn">0 <span style="font-size:14px;font-weight:400;color:#aaa">(0.0%)</span></div><div class="cl">≈ Close (5–15%)</div></div>
+  <div class="card card-miss"><div class="cn">0 <span style="font-size:14px;font-weight:400;color:#aaa">(0.0%)</span></div><div class="cl">✗ Mismatch</div></div>
+  <div class="card"><div class="cn" style="color:#999">7</div><div class="cl">— Missing</div></div>
+</div>
+
+<div class="legend">
+  <strong>Legend:</strong>
+  <div class="li"><div class="ld" style="background:var(--ok-bg);border:1px solid var(--ok-c)"></div>Exact match (≤5% diff)</div>
+  <div class="li"><div class="ld" style="background:var(--watch-bg);border:1px solid var(--watch-c)"></div>Close (5–15%)</div>
+  <div class="li"><div class="ld" style="background:var(--miss-bg);border:1px solid var(--miss-c)"></div>Mismatch (&gt;15%)</div>
+  <div class="li"><div class="ld" style="background:#F5F5F3;border:1px solid #ccc"></div>Not extracted</div>
+  <div class="li"><div class="ld" style="background:var(--scan-bg);border:1px solid var(--scan-c)"></div>Scanned — gold only</div>
+  <div style="margin-left:auto;font-size:11px;color:var(--ink3)">Bold = gold (verified) &nbsp;·&nbsp; ↳ = new extraction</div>
+</div>
+
+
+<div class="ok-banner">
+  ✓ No mismatches — all re-extracted values match the gold standard within 15%
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Marker</th>
+  <th>Dec 2018<br><span style="font-size:9px;font-weight:400;color:#aaa">Hiranandani · scanned</span></th><th>Jul 2021<br><span style="font-size:9px;font-weight:400;color:#aaa">Parkway · pdfplumber</span></th><th>Sep 2025<br><span style="font-size:9px;font-weight:400;color:#aaa">Thyrocare · pdfplumber</span></th><th>Mar 2026<br><span style="font-size:9px;font-weight:400;color:#aaa">Metropolis · pdfplumber</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="cat-header"><td colspan="5">Blood Count & Iron Health</td></tr>
+<tr><td class="name-cell"><strong>Basophils</strong><span class="unit">%</span><span class="desc">Rare allergy cell; almost always near 0%</span><span class="loinc" title="LOINC 706-2: Basophils/Leukocytes in Blood by Automated count">LOINC 706-2</span></td><td class="cell scanned"><span class="gv">0</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">0.5</span><span class="nv">0.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.9</span><span class="nv">0.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1</span><span class="nv">1</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Eosinophils</strong><span class="unit">%</span><span class="desc">Allergy/parasite fighters; high = atopy</span><span class="loinc" title="LOINC 713-8: Eosinophils/Leukocytes in Blood by Automated count">LOINC 713-8</span></td><td class="cell scanned"><span class="gv">4</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4.1</span><span class="nv">4.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">5.6</span><span class="nv">5.6</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">3.3</span><span class="nv">3.3</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Ferritin</strong><span class="unit">ng/mL</span><span class="desc">Iron stores; low = deficiency before anaemia</span><span class="loinc" title="LOINC 20567-4: Ferritin [Mass/volume] in Serum or Plasma by Immunoassay">LOINC 20567-4</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">97.7</span><span class="nv">97.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">126.7</span><span class="nv">126.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">207</span><span class="nv">207</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Haemoglobin</strong><span class="unit">g/dL</span><span class="desc">Carries oxygen; low = tired, pale, anaemia</span><span class="loinc" title="LOINC 718-7: Hemoglobin [Mass/volume] in Blood">LOINC 718-7</span></td><td class="cell scanned"><span class="gv">14.3</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">14</span><span class="nv">14</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">13.8</span><span class="nv">13.8</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">13.6</span><span class="flag-l">LOW</span><span class="nv">13.6</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Hematocrit (PCV)</strong><span class="unit">%</span><span class="desc">% of blood that's red cells; mirrors Hb</span><span class="loinc" title="LOINC 20570-8: Hematocrit [Volume Fraction] of Blood by calculation">LOINC 20570-8</span></td><td class="cell scanned"><span class="gv">45.3</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">43.2</span><span class="nv">43.2</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">41.9</span><span class="nv">41.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">41</span><span class="flag-l">LOW</span><span class="nv">41</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Iron (Serum)</strong><span class="unit">µg/dL</span><span class="desc">Iron in blood right now; fluctuates with meals</span><span class="loinc" title="LOINC 2498-4: Iron [Mass/volume] in Serum or Plasma">LOINC 2498-4</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">84</span><span class="nv">84</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">54</span><span class="nv">54</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">121</span><span class="nv">121</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Lymphocytes</strong><span class="unit">%</span><span class="desc">Smart immune cells; low = body suppressed</span><span class="loinc" title="LOINC 736-9: Lymphocytes/Leukocytes in Blood by Automated count">LOINC 736-9</span></td><td class="cell scanned"><span class="gv">45</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">39.6</span><span class="nv">39.6</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">44.1</span><span class="nv">44.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">47.5</span><span class="flag-h">HIGH</span><span class="nv">47.5</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>MCH</strong><span class="unit">pg</span><span class="desc">Hb per red cell; follows MCV pattern</span><span class="loinc" title="LOINC 785-6: MCH [Entitic mass] by Automated count">LOINC 785-6</span></td><td class="cell scanned"><span class="gv">28.3</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">28.4</span><span class="nv">28.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-missing"><span class="gv">29.6</span><span class="badge badge-missing">— missing</span></td><td class="cell cell-match"><span class="gv">29</span><span class="nv">29</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>MCHC</strong><span class="unit">g/dL</span><span class="desc">Hb concentration in cells; low = iron def</span><span class="loinc" title="LOINC 786-4: MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count">LOINC 786-4</span></td><td class="cell scanned"><span class="gv">31.6</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">32.4</span><span class="nv">32.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">32.9</span><span class="nv">32.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">33.2</span><span class="nv">33.2</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>MCV</strong><span class="unit">fL</span><span class="desc">Cell size: small=iron low, large=B12/folate low</span><span class="loinc" title="LOINC 787-2: MCV [Entitic mean volume] in Red Blood Cells by Automated count">LOINC 787-2</span></td><td class="cell scanned"><span class="gv">89.5</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">87.7</span><span class="nv">87.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">89.9</span><span class="nv">89.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">87.2</span><span class="nv">87.2</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>MPV</strong><span class="unit">fL</span><span class="desc">Platelet size; bigger = more active production</span><span class="loinc" title="LOINC 32623-1: Platelet [Entitic mean volume] in Blood by Automated count">LOINC 32623-1</span></td><td class="cell scanned"><span class="gv">10.5</span><span class="flag-h">HIGH</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">9.4</span><span class="nv">9.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">12</span><span class="nv">12</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">10</span><span class="nv">10</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Monocytes</strong><span class="unit">%</span><span class="desc">Clean-up cells; high = chronic infection</span><span class="loinc" title="LOINC 5905-5: Monocytes/Leukocytes in Blood by Automated count">LOINC 5905-5</span></td><td class="cell scanned"><span class="gv">3</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">8.1</span><span class="nv">8.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.1</span><span class="nv">4.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">11.5</span><span class="flag-h">HIGH</span><span class="nv">11.5</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Neutrophils</strong><span class="unit">%</span><span class="desc">Bacteria fighters; high = infection or stress</span><span class="loinc" title="LOINC 770-8: Neutrophils/Leukocytes in Blood by Automated count">LOINC 770-8</span></td><td class="cell scanned"><span class="gv">48</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">47.7</span><span class="nv">47.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">45.1</span><span class="nv">45.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">36.7</span><span class="flag-l">LOW</span><span class="nv">36.7</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Platelet Count</strong><span class="unit">×10³/µL</span><span class="desc">Clotting cells; low = bruising/bleeding risk</span><span class="loinc" title="LOINC 26515-7: Platelets [#/volume] in Blood">LOINC 26515-7</span></td><td class="cell scanned"><span class="gv">149</span><span class="flag-l">LOW</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">145</span><span class="nv">145</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">176</span><span class="nv">176</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">151</span><span class="nv">151</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>RBC Count</strong><span class="unit">million/µL</span><span class="desc">Red cell count; read with Hb and MCV</span><span class="loinc" title="LOINC 789-8: Erythrocytes [#/volume] in Blood by Automated count">LOINC 789-8</span></td><td class="cell scanned"><span class="gv">5.06</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4.92</span><span class="nv">4.92</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.66</span><span class="nv">4.66</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.7</span><span class="nv">4.7</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>RDW</strong><span class="unit">%</span><span class="desc">Cell size variation; high = mixed anaemia</span><span class="loinc" title="LOINC 788-0: Erythrocyte [DistWidth] in Blood by Automated count">LOINC 788-0</span></td><td class="cell scanned"><span class="gv">12.1</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">13.1</span><span class="nv">13.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">13.1</span><span class="nv">13.1</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">13.7</span><span class="nv">13.7</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>TIBC</strong><span class="unit">µg/dL</span><span class="desc">Iron-carrying capacity; high = iron deficiency</span><span class="loinc" title="LOINC 2500-7: Iron binding capacity [Mass/volume] in Serum or Plasma">LOINC 2500-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">264.32</span><span class="nv">264.32</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">261.6</span><span class="nv">261.6</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">239</span><span class="flag-l">LOW</span><span class="nv">239</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Transferrin Saturation</strong><span class="unit">%</span><span class="desc">% of iron carrier filled; low = deficiency</span><span class="loinc" title="LOINC 2502-3: Iron saturation [Mass Fraction] in Serum or Plasma">LOINC 2502-3</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">32</span><span class="nv">32</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">20.64</span><span class="nv">20.64</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">50.63</span><span class="flag-h">HIGH</span><span class="nv">50.63</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>UIBC</strong><span class="unit">µg/dL</span><span class="desc">Unused iron-carrying capacity; high = deficiency</span><span class="loinc" title="LOINC 2501-5: Iron binding capacity.unsaturated [Mass/volume] in Serum or Plasma">LOINC 2501-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-new"><span class="gv">—</span><span class="nv">207.6</span></td><td class="cell cell-match"><span class="gv">118</span><span class="flag-l">LOW</span><span class="nv">118</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>WBC Count</strong><span class="unit">×10³/µL</span><span class="desc">Total immune cells; high = fighting infection</span><span class="loinc" title="LOINC 26464-8: Leukocytes [#/volume] in Blood">LOINC 26464-8</span></td><td class="cell scanned"><span class="gv">3.87</span><span class="flag-l">LOW</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">3.76</span><span class="flag-l">LOW</span><span class="nv">3.76</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.67</span><span class="nv">4.67</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">2.8</span><span class="flag-l">LOW</span><span class="nv">2,800</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="cat-header"><td colspan="5">Cardiovascular Risk</td></tr>
+<tr><td class="name-cell"><strong>Apolipoprotein A1</strong><span class="unit">mg/dL</span><span class="desc">HDL protein; low = less artery cleanup</span><span class="loinc" title="LOINC 1869-7: Apolipoprotein A-I [Mass/volume] in Serum or Plasma">LOINC 1869-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">129</span><span class="nv">129</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">143</span><span class="nv">143</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Apolipoprotein B</strong><span class="unit">mg/dL</span><span class="desc">Counts all harmful cholesterol particles; best CVD test</span><span class="loinc" title="LOINC 1884-6: Apolipoprotein B [Mass/volume] in Serum or Plasma">LOINC 1884-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">75</span><span class="nv">75</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">86</span><span class="nv">86</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Cholesterol/HDL Ratio</strong><span class="unit">ratio</span><span class="desc">Atherogenic risk ratio; ideal < 4</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">3.71</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-missing"><span class="gv">2.94</span><span class="flag-l">LOW</span><span class="badge badge-missing">— missing</span></td></tr>
+<tr><td class="name-cell"><strong>HDL Cholesterol</strong><span class="unit">mg/dL</span><span class="desc">Cleanup cholesterol; higher = more protection</span><span class="loinc" title="LOINC 2085-9: Cholesterol in HDL [Mass/volume] in Serum or Plasma">LOINC 2085-9</span></td><td class="cell scanned"><span class="gv">38</span><span class="flag-l">LOW</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">47.86</span><span class="nv">47.86</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">49</span><span class="nv">49</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">63</span><span class="nv">63</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>LDL Cholesterol</strong><span class="unit">mg/dL</span><span class="desc">Sticky cholesterol that clogs arteries; lower=safer</span><span class="loinc" title="LOINC 2089-1: Cholesterol in LDL [Mass/volume] in Serum or Plasma">LOINC 2089-1</span></td><td class="cell scanned"><span class="gv">80.2</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">89.17</span><span class="nv">89.17</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">91</span><span class="nv">91</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">111.3</span><span class="flag-h">HIGH</span><span class="nv">111.3</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Lipoprotein(a)</strong><span class="unit">nmol/L</span><span class="desc">Genetic cholesterol; can't change with diet</span><span class="loinc" title="LOINC 10835-7: Lipoprotein a [Mass/volume] in Serum or Plasma">LOINC 10835-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">33.75</span><span class="nv">13.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">64.025</span><span class="nv">25.61</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Non-HDL Cholesterol</strong><span class="unit">mg/dL</span><span class="desc">All harmful cholesterol combined; better CVD score</span><span class="loinc" title="LOINC 43396-1: Cholesterol non HDL [Mass/volume] in Serum or Plasma">LOINC 43396-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">106.4</span><span class="nv">106.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">122.7</span><span class="nv">122.7</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Total Cholesterol</strong><span class="unit">mg/dL</span><span class="desc">Total cholesterol; context from LDL/HDL needed</span><span class="loinc" title="LOINC 2093-3: Cholesterol [Mass/volume] in Serum or Plasma">LOINC 2093-3</span></td><td class="cell scanned"><span class="gv">141</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">150.93</span><span class="nv">150.93</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">156</span><span class="nv">156</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">186</span><span class="nv">186</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Triglycerides</strong><span class="unit">mg/dL</span><span class="desc">Blood fats from sugar/carbs; high = metabolic risk</span><span class="loinc" title="LOINC 2571-8: Triglyceride [Mass/volume] in Serum or Plasma">LOINC 2571-8</span></td><td class="cell scanned"><span class="gv">114</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">70.88</span><span class="nv">70.88</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">59</span><span class="nv">59</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">57</span><span class="nv">57</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>VLDL Cholesterol</strong><span class="unit">mg/dL</span><span class="desc">Very low density lipoprotein — carries triglycerides</span><span class="loinc" title="LOINC 13458-5: Cholesterol in VLDL [Mass/volume] in Serum or Plasma by calculation">LOINC 13458-5</span></td><td class="cell scanned"><span class="gv">22.8</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">11.72</span><span class="nv">11.72</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">11.4</span><span class="nv">11.4</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>hs-CRP</strong><span class="unit">mg/L</span><span class="desc">Standard inflammation marker; hs-CRP more sensitive</span><span class="loinc" title="LOINC 30522-7: C reactive protein [Mass/volume] in Serum or Plasma by High sensitivity method">LOINC 30522-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.2</span><span class="nv">0.2</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.18</span><span class="nv">0.18</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="ratio-row"><td class="name-cell" style="background:#f5f7ff"><strong>Chol/HDL Ratio</strong><span class="desc">Total cholesterol ÷ HDL. The lower the better.</span><span class="loinc loinc-none" style="background:#f0f5ff;color:#6080c0;border-color:#c0d0f0">calc</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">3.71</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">3.15</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">3.18</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">2.95</span></td></tr>
+<tr class="ratio-row"><td class="name-cell" style="background:#f5f7ff"><strong>LDL/HDL Ratio</strong><span class="desc">LDL ÷ HDL — bad vs good cholesterol balance.</span><span class="loinc loinc-none" style="background:#f0f5ff;color:#6080c0;border-color:#c0d0f0">calc</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">2.11</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.86</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.86</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.77</span></td></tr>
+<tr class="ratio-row"><td class="name-cell" style="background:#f5f7ff"><strong>Trig/HDL Ratio</strong><span class="desc">Triglycerides ÷ HDL — metabolic risk proxy.</span><span class="loinc loinc-none" style="background:#f0f5ff;color:#6080c0;border-color:#c0d0f0">calc</span></td><td class="cell cell-mismatch"><span class="gv" style="color:#4060b0">3</span><span class="flag-h">HIGH</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.48</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.2</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">0.9</span></td></tr>
+<tr class="cat-header"><td colspan="5">Metabolic & Diabetes</td></tr>
+<tr><td class="name-cell"><strong>Fasting Glucose</strong><span class="unit">mg/dL</span><span class="desc">Fasting blood sugar; high = pre-diabetes risk</span><span class="loinc" title="LOINC 1558-6: Fasting glucose [Mass/volume] in Serum or Plasma">LOINC 1558-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">82.8</span><span class="nv">82.8</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">93.69</span><span class="nv">93.69</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">88</span><span class="nv">88</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Fasting Insulin</strong><span class="unit">µIU/mL</span><span class="desc">Fasting insulin; high = early insulin resistance</span><span class="loinc" title="LOINC 20448-7: Insulin [Units/volume] in Serum or Plasma">LOINC 20448-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">2.13</span><span class="nv">2.13</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">2.97</span><span class="nv">2.97</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>HOMA-IR</strong><span class="unit">ratio</span><span class="desc">Insulin resistance score; optimal < 1.0</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-missing"><span class="gv">0.493</span><span class="badge badge-missing">— missing</span></td><td class="cell cell-missing"><span class="gv">0.645</span><span class="badge badge-missing">— missing</span></td></tr>
+<tr><td class="name-cell"><strong>HbA1c</strong><span class="unit">%</span><span class="desc">3-month sugar average; 5.7–6.4% = pre-diabetes</span><span class="loinc" title="LOINC 41995-2: Hemoglobin A1c [Mass/volume] in Blood">LOINC 41995-2</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">5.3</span><span class="nv">5.3</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">5.3</span><span class="nv">5.3</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">5.7</span><span class="flag-h">HIGH</span><span class="nv">5.7</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Homocysteine</strong><span class="unit">µmol/L</span><span class="desc">Damages arteries; treat high levels with B vitamins</span><span class="loinc" title="LOINC 13965-9: Homocysteine [Moles/volume] in Serum or Plasma">LOINC 13965-9</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">13.24</span><span class="nv">13.24</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">13.6</span><span class="nv">13.6</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Uric Acid</strong><span class="unit">mg/dL</span><span class="desc">Too high = gout risk and metabolic stress</span><span class="loinc" title="LOINC 3084-1: Urate [Mass/volume] in Serum or Plasma">LOINC 3084-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">7.29</span><span class="nv">7.29</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">6.02</span><span class="nv">6.02</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">6.1</span><span class="nv">6.1</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>eGFR</strong><span class="unit">mL/min/1.73m²</span><span class="desc">Kidney filter rate; below 60 = concern</span><span class="loinc" title="LOINC 62238-1: Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI)/1.73 sq M">LOINC 62238-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">85</span><span class="nv">85</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">71</span><span class="flag-l">LOW</span><span class="nv">71</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="ratio-row"><td class="name-cell" style="background:#f5f7ff"><strong>HOMA-IR</strong><span class="desc">(Glucose × Insulin) ÷ 405 — insulin resistance estimate.</span><span class="loinc loinc-none" style="background:#f0f5ff;color:#6080c0;border-color:#c0d0f0">calc</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv" style="color:#4060b0">0.49</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">0.65</span></td></tr>
+<tr class="cat-header"><td colspan="5">Liver Function</td></tr>
+<tr><td class="name-cell"><strong>A/G Ratio</strong><span class="unit">ratio</span><span class="desc">Albumin/globulin ratio; normal 1.2–2.0</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">1.67</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-missing"><span class="gv">2.2</span><span class="badge badge-missing">— missing</span></td></tr>
+<tr><td class="name-cell"><strong>ALT (SGPT)</strong><span class="unit">U/L</span><span class="desc">Leaks when liver cells are damaged; key liver test</span><span class="loinc" title="LOINC 1742-6: Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma">LOINC 1742-6</span></td><td class="cell scanned"><span class="gv">28</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">18</span><span class="nv">18</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">24.2</span><span class="nv">24.2</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">28</span><span class="nv">28</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>AST (SGOT)</strong><span class="unit">U/L</span><span class="desc">Liver + muscle enzyme; read alongside ALT</span><span class="loinc" title="LOINC 1920-8: Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma">LOINC 1920-8</span></td><td class="cell scanned"><span class="gv">22</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">19</span><span class="nv">19</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">20</span><span class="nv">20</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">28</span><span class="nv">28</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Albumin</strong><span class="unit">g/dL</span><span class="desc">Liver's main protein; low = poor liver or nutrition</span><span class="loinc" title="LOINC 1751-7: Albumin [Mass/volume] in Serum or Plasma">LOINC 1751-7</span></td><td class="cell scanned"><span class="gv">4</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4.8</span><span class="nv">4.8</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.25</span><span class="nv">4.25</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">4.58</span><span class="nv">4.58</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Alkaline Phosphatase</strong><span class="unit">U/L</span><span class="desc">Liver/bone enzyme; high = bile or bone issue</span><span class="loinc" title="LOINC 6768-6: Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma">LOINC 6768-6</span></td><td class="cell scanned"><span class="gv">68</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">46</span><span class="nv">46</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">45.5</span><span class="nv">45.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">55</span><span class="nv">55</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Bilirubin (Direct)</strong><span class="unit">mg/dL</span><span class="desc">Processed bilirubin; high = bile duct blocked</span><span class="loinc" title="LOINC 1968-7: Bilirubin.direct [Mass/volume] in Serum or Plasma">LOINC 1968-7</span></td><td class="cell scanned"><span class="gv">0</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.06</span><span class="nv">0.06</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.22</span><span class="nv">0.22</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Bilirubin (Indirect)</strong><span class="unit">mg/dL</span><span class="desc">Unprocessed bilirubin; high = red cells breaking fast</span><span class="loinc" title="LOINC 1971-1: Bilirubin.indirect [Mass/volume] in Serum or Plasma">LOINC 1971-1</span></td><td class="cell scanned"><span class="gv">0.11</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.24</span><span class="nv">0.24</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.27</span><span class="nv">0.27</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Bilirubin (Total)</strong><span class="unit">mg/dL</span><span class="desc">Yellow pigment from old red cells; mild rise often ok</span><span class="loinc" title="LOINC 1975-2: Bilirubin.total [Mass/volume] in Serum or Plasma">LOINC 1975-2</span></td><td class="cell scanned"><span class="gv">0.21</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">0.53</span><span class="nv">0.53</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.3</span><span class="nv">0.3</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.49</span><span class="nv">0.49</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>GGT</strong><span class="unit">U/L</span><span class="desc">Liver enzyme; sensitive to alcohol and fatty liver</span><span class="loinc" title="LOINC 2324-2: Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma">LOINC 2324-2</span></td><td class="cell scanned"><span class="gv">17</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">17</span><span class="nv">17</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">12</span><span class="nv">12</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">17</span><span class="nv">17</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Globulin</strong><span class="unit">g/dL</span><span class="desc">Immune proteins; high = infection or autoimmune</span><span class="loinc" title="LOINC 10834-0: Globulin [Mass/volume] in Serum by calculation">LOINC 10834-0</span></td><td class="cell scanned"><span class="gv">2.4</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">2</span><span class="nv">2</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">2.5</span><span class="nv">2.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">2.07</span><span class="nv">2.07</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>LDH</strong><span class="unit">U/L</span><span class="desc">Cell damage enzyme; non-specific, needs context</span><span class="loinc" title="LOINC 14804-9: Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma by Lactate to pyruvate reaction">LOINC 14804-9</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">184</span><span class="nv">184</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Total Protein</strong><span class="unit">g/dL</span><span class="desc">All blood proteins; reflects liver + nutrition</span><span class="loinc" title="LOINC 2885-2: Protein [Mass/volume] in Serum or Plasma">LOINC 2885-2</span></td><td class="cell scanned"><span class="gv">6.4</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">6.8</span><span class="nv">6.8</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">6.75</span><span class="nv">6.75</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">6.65</span><span class="nv">6.65</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="ratio-row"><td class="name-cell" style="background:#f5f7ff"><strong>A/G Ratio</strong><span class="desc">Albumin ÷ Globulin — liver, kidney and immune snapshot.</span><span class="loinc loinc-none" style="background:#f0f5ff;color:#6080c0;border-color:#c0d0f0">calc</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.67</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">2.4</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">1.7</span></td><td class="cell cell-match"><span class="gv" style="color:#4060b0">2.21</span></td></tr>
+<tr class="cat-header"><td colspan="5">Kidney Function & Electrolytes</td></tr>
+<tr><td class="name-cell"><strong>BUN / Urea</strong><span class="unit">mg/dL</span><span class="desc">Protein waste; high = kidney stress or diet</span><span class="loinc" title="LOINC 3094-0: Urea nitrogen [Mass/volume] in Serum or Plasma">LOINC 3094-0</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">22.68</span><span class="flag-l">LOW</span><span class="nv">22.68</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">17.86</span><span class="nv">17.86</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">19</span><span class="nv">19</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Bicarbonate</strong><span class="unit">mEq/L</span><span class="desc">Blood's acid buffer; low = too acidic</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">27</span><span class="nv">27</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">19</span><span class="flag-l">LOW</span><span class="nv">19</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Calcium (Serum)</strong><span class="unit">mg/dL</span><span class="desc">Bone, nerve and muscle mineral; tightly regulated</span><span class="loinc" title="LOINC 17861-6: Calcium [Mass/volume] in Serum or Plasma">LOINC 17861-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">10.32</span><span class="nv">10.32</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">9.17</span><span class="nv">9.17</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">9.3</span><span class="nv">9.3</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Chloride</strong><span class="unit">mEq/L</span><span class="desc">Tracks sodium; helps balance fluids and acid</span><span class="loinc" title="LOINC 2075-0: Chloride [Moles/volume] in Serum or Plasma">LOINC 2075-0</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">106</span><span class="nv">106</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">104.7</span><span class="nv">104.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">105</span><span class="nv">105</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Creatinine (Serum)</strong><span class="unit">mg/dL</span><span class="desc">Muscle waste; high = kidneys filtering poorly</span><span class="loinc" title="LOINC 2160-0: Creatinine [Mass/volume] in Serum or Plasma">LOINC 2160-0</span></td><td class="cell scanned"><span class="gv">0.9</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">1.11</span><span class="nv">1.11</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1.16</span><span class="nv">1.16</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1.35</span><span class="flag-h">HIGH</span><span class="nv">1.35</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Microalbumin (Urine)</strong><span class="unit">mg/L</span><span class="desc">Earliest kidney damage marker; normal < 20 mg/L</span><span class="loinc" title="LOINC 14957-5: Microalbumin [Mass/volume] in Urine">LOINC 14957-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">3.5</span><span class="nv">0.35</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">5.5</span><span class="nv">5.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1</span><span class="nv">1</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Phosphorus</strong><span class="unit">mg/dL</span><span class="desc">Bone mineral and energy; high = kidney stress</span><span class="loinc" title="LOINC 2777-1: Phosphate [Mass/volume] in Serum or Plasma">LOINC 2777-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">3.66</span><span class="nv">3.66</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">3.6</span><span class="nv">3.6</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Potassium</strong><span class="unit">mEq/L</span><span class="desc">Heart mineral; too high or low = rhythm risk</span><span class="loinc" title="LOINC 2823-3: Potassium [Moles/volume] in Serum or Plasma">LOINC 2823-3</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4.4</span><span class="nv">4.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">4.5</span><span class="nv">4.5</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Sodium</strong><span class="unit">mEq/L</span><span class="desc">Main blood salt; controls fluid balance</span><span class="loinc" title="LOINC 2951-2: Sodium [Moles/volume] in Serum or Plasma">LOINC 2951-2</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">139</span><span class="nv">139</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">139.2</span><span class="nv">139.2</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">147</span><span class="flag-h">HIGH</span><span class="nv">147</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="cat-header"><td colspan="5">Thyroid & Autoimmune</td></tr>
+<tr><td class="name-cell"><strong>Anti-TPO</strong><span class="unit">IU/mL</span><span class="desc">Thyroid attack antibody; high = Hashimoto's</span><span class="loinc" title="LOINC 111275-4: Thyroperoxidase Ab [Measurement] in Serum or Plasma">LOINC 111275-4</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">13.5</span><span class="nv">13.5</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Anti-Thyroglobulin</strong><span class="unit">IU/mL</span><span class="desc">Thyroid antibody; high = autoimmune thyroid</span><span class="loinc" title="LOINC 5380-1: Thyroglobulin Ab [Units/volume] in Serum by Radioimmunoassay (RIA)">LOINC 5380-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">23.4</span><span class="nv">23.4</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Free T3</strong><span class="unit">pg/mL</span><span class="desc">Active thyroid hormone; drives metabolism/energy</span><span class="loinc" title="LOINC 3051-0: Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma">LOINC 3051-0</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">2.94</span><span class="nv">2.94</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Free T4</strong><span class="unit">ng/dL</span><span class="desc">Storage thyroid hormone; converted to T3</span><span class="loinc" title="LOINC 3024-7: Thyroxine (T4) free [Mass/volume] in Serum or Plasma">LOINC 3024-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">1.43</span><span class="nv">1.43</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">1.45</span><span class="nv">1.45</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>T3 (Total)</strong><span class="unit">ng/dL</span><span class="desc">Total T3; Free T3 is more informative</span><span class="loinc" title="LOINC 3053-6: Triiodothyronine (T3) [Mass/volume] in Serum or Plasma">LOINC 3053-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">80</span><span class="nv">80</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>T4 (Total)</strong><span class="unit">µg/dL</span><span class="desc">Total T4; less useful than Free T4 alone</span><span class="loinc" title="LOINC 3026-2: Thyroxine (T4) [Mass/volume] in Serum or Plasma">LOINC 3026-2</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">5.9</span><span class="nv">5.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>TSH</strong><span class="unit">µIU/mL</span><span class="desc">Brain signal to thyroid; high=slow, low=overactive</span><span class="loinc" title="LOINC 11579-0: Thyrotropin [Units/volume] in Serum or Plasma by Detection limit <= 0.05 mIU/L">LOINC 11579-0</span></td><td class="cell scanned"><span class="gv">0.99</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">0.87</span><span class="nv">0.87</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1.6</span><span class="nv">1.6</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.842</span><span class="nv">0.842</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="cat-header"><td colspan="5">Hormonal Health</td></tr>
+<tr><td class="name-cell"><strong>Cortisol (AM)</strong><span class="unit">µg/dL</span><span class="desc">Morning stress hormone; low = adrenal fatigue</span><span class="loinc" title="LOINC 2143-6: Cortisol [Mass/volume] in Serum or Plasma">LOINC 2143-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">17.41</span><span class="nv">17.41</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">8.35</span><span class="nv">8.35</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>DHEA-S</strong><span class="unit">µg/dL</span><span class="desc">Adrenal hormone raw material; declines with age</span><span class="loinc" title="LOINC 2191-5: Dehydroepiandrosterone sulfate (DHEA-S) [Mass/volume] in Serum or Plasma">LOINC 2191-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">150.73</span><span class="nv">150.73</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">235</span><span class="nv">235</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>DHT</strong><span class="unit">pg/mL</span><span class="desc">Potent androgen; prostate + hair loss link</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">354</span><span class="nv">354</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Estradiol (E2)</strong><span class="unit">pg/mL</span><span class="desc">Main oestrogen; cycles, bones, mood, heart</span><span class="loinc" title="LOINC 2243-4: Estradiol (E2) [Mass/volume] in Serum or Plasma">LOINC 2243-4</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">10</span><span class="nv">10</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">5</span><span class="flag-l">LOW</span><span class="nv">5</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>FSH</strong><span class="unit">mIU/mL</span><span class="desc">Pituitary egg-prep signal; high in menopause</span><span class="loinc" title="LOINC 15067-2: Follitropin [Units/volume] in Serum or Plasma">LOINC 15067-2</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">3.82</span><span class="nv">3.82</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Free Testosterone</strong><span class="unit">pg/mL</span><span class="desc">Active testosterone fraction; more useful than total</span><span class="loinc" title="LOINC 2991-8: Testosterone Free [Mass/volume] in Serum or Plasma">LOINC 2991-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">23</span><span class="nv">23</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>LH</strong><span class="unit">mIU/mL</span><span class="desc">Pituitary signal that triggers ovulation</span><span class="loinc" title="LOINC 10501-5: Lutropin [Units/volume] in Serum or Plasma">LOINC 10501-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">5.71</span><span class="nv">5.71</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Progesterone</strong><span class="unit">ng/mL</span><span class="desc">Hormone balance; mainly female cycle marker</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-missing"><span class="gv">31.65</span><span class="badge badge-missing">— missing</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>SHBG</strong><span class="unit">nmol/L</span><span class="desc">Locks sex hormones; high = less active hormone</span><span class="loinc" title="LOINC 13967-5: Sex hormone binding globulin [Moles/volume] in Serum or Plasma">LOINC 13967-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-missing"><span class="gv">63.3</span><span class="flag-h">HIGH</span><span class="badge badge-missing">— missing</span></td></tr>
+<tr><td class="name-cell"><strong>Testosterone (Total)</strong><span class="unit">ng/dL</span><span class="desc">Key building hormone; women need it too</span><span class="loinc" title="LOINC 2986-8: Testosterone [Mass/volume] in Serum or Plasma">LOINC 2986-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">664.88</span><span class="nv">664.88</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">986.46</span><span class="nv">986.46</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">646</span><span class="nv">646</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="cat-header"><td colspan="5">Vitamins & Minerals</td></tr>
+<tr><td class="name-cell"><strong>Copper</strong><span class="unit">µg/dL</span><span class="desc">Trace mineral for energy and antioxidant defence</span><span class="loinc" title="LOINC 5631-7: Copper [Mass/volume] in Serum or Plasma">LOINC 5631-7</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">89.75</span><span class="nv">89.75</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Folate (B9)</strong><span class="unit">ng/mL</span><span class="desc">Cell-making vitamin; critical in pregnancy</span><span class="loinc" title="LOINC 2284-8: Folate [Mass/volume] in Serum or Plasma">LOINC 2284-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">12.53</span><span class="nv">12.53</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.4</span><span class="nv">0.4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">6.34</span><span class="nv">6.34</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Magnesium</strong><span class="unit">mg/dL</span><span class="desc">Controls 300+ functions; low = cramps/poor sleep</span><span class="loinc" title="LOINC 19123-9: Magnesium [Mass/volume] in Serum or Plasma">LOINC 19123-9</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">1.9</span><span class="nv">1.9</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Vitamin A (Retinol)</strong><span class="unit">µg/dL</span><span class="desc">Vision/immune antioxidant; fat-soluble</span><span class="loinc" title="LOINC 1626-1: Retinol [Mass/volume] in Serum or Plasma --pre 5000 units">LOINC 1626-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">791.5</span><span class="nv">791.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Vitamin B12</strong><span class="unit">pg/mL</span><span class="desc">Nerve vitamin; low = tingling, fatigue, brain fog</span><span class="loinc" title="LOINC 2132-9: Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma">LOINC 2132-9</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">581.29</span><span class="nv">581.29</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">448</span><span class="nv">448</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">602</span><span class="nv">602</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Vitamin D (25-OH)</strong><span class="unit">ng/mL</span><span class="desc">Sunshine vitamin; low = bones, mood, immunity all suffe</span><span class="loinc" title="LOINC 1989-3: 25-hydroxyvitamin D3 [Mass/volume] in Serum or Plasma">LOINC 1989-3</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">39.67</span><span class="nv">39.67</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">33.41</span><span class="nv">33.11</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">37.6</span><span class="nv">37.6</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Zinc</strong><span class="unit">µg/dL</span><span class="desc">Immune mineral; low = frequent colds, slow healing</span><span class="loinc" title="LOINC 5763-8: Zinc [Mass/volume] in Serum or Plasma">LOINC 5763-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">92.67</span><span class="nv">92.67</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr class="cat-header"><td colspan="5">Cancer Markers</td></tr>
+<tr><td class="name-cell"><strong>AFP</strong><span class="unit">ng/mL</span><span class="desc">Liver/germ cell cancer protein</span><span class="loinc" title="LOINC 1834-1: Alpha-1-Fetoprotein [Mass/volume] in Serum or Plasma">LOINC 1834-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">1.3</span><span class="nv">1.3</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">1.31</span><span class="nv">1.31</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>CA 19-9</strong><span class="unit">U/mL</span><span class="desc">Pancreatic cancer marker; not a screening test</span><span class="loinc" title="LOINC 24108-3: Cancer Ag 19-9 [Units/volume] in Serum or Plasma">LOINC 24108-3</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">12</span><span class="nv">12</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>CEA</strong><span class="unit">ng/mL</span><span class="desc">Gut/lung cancer protein; for monitoring, not screening</span><span class="loinc" title="LOINC 110108-8: Carcinoembryonic Ag [Measurement] in Serum or Plasma">LOINC 110108-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">0.5</span><span class="nv">0.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-new"><span class="gv">—</span><span class="nv">1.14</span></td><td class="cell cell-match"><span class="gv">1.61</span><span class="nv">1.61</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>PSA (Total)</strong><span class="unit">ng/mL</span><span class="desc">Prostate screen; trend more important than value</span><span class="loinc" title="LOINC 2857-1: Prostate specific Ag [Mass/volume] in Serum or Plasma">LOINC 2857-1</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">0.553</span><span class="nv">0.553</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.73</span><span class="nv">0.73</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">0.61</span><span class="nv">0.61</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr class="cat-header"><td colspan="5">Others</td></tr>
+<tr><td class="name-cell"><strong>Amylase</strong><span class="unit">U/L</span><span class="desc">Digestive enzyme; high = pancreatitis</span><span class="loinc" title="LOINC 1798-8: Amylase [Enzymatic activity/volume] in Serum or Plasma">LOINC 1798-8</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">63.6</span><span class="nv">63.6</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">62</span><span class="nv">62</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Anti-CCP</strong><span class="unit">U/mL</span><span class="desc">Highly specific for rheumatoid arthritis</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.5</span><span class="nv">0.5</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Anti-HBs (Titer)</strong><span class="unit">mIU/mL</span><span class="desc">HBV immunity marker; > 10 mIU/mL = protected</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">937.7</span><span class="nv">937.7</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Anti-HCV</strong><span class="unit">qualitative</span><span class="desc">Hep C exposure test; reactive needs confirmation</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">0.01</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.039</span><span class="nv">0.039</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Beta-CTx (Bone Resorption)</strong><span class="unit">pg/mL</span><span class="desc">Bone breakdown rate; high = excess resorption</span><span class="loinc" title="LOINC 41171-0: Collagen crosslinked C-telopeptide [Mass/volume] in Serum or Plasma">LOINC 41171-0</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">672</span><span class="flag-h">HIGH</span><span class="nv">672</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Creatine Kinase (CK)</strong><span class="unit">U/L</span><span class="desc">Muscle damage enzyme; high at rest = investigate</span><span class="loinc" title="LOINC 2157-6: Creatine kinase [Enzymatic activity/volume] in Serum or Plasma">LOINC 2157-6</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">286</span><span class="flag-h">HIGH</span><span class="nv">286</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>ESR</strong><span class="unit">mm/hr</span><span class="desc">Rough inflammation signal; not very specific</span><span class="loinc" title="LOINC 4537-7: Erythrocyte [Sedimentation Rate] in Blood by Westergren method">LOINC 4537-7</span></td><td class="cell scanned"><span class="gv">4</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4</span><span class="nv">4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">2</span><span class="nv">2</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>HBsAg</strong><span class="unit">qualitative</span><span class="desc">Hepatitis B surface antigen; active infection</span><span class="loinc" title="LOINC 5195-3: Hepatitis B virus surface Ag [Presence] in Serum">LOINC 5195-3</span></td><td class="cell scanned"><span class="gv">0.09</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">0.41</span><span class="nv">0.41</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>HIV 1&2</strong><span class="unit">qualitative</span><span class="desc">HIV Ag/Ab combo test; confirm if positive</span><span class="loinc loinc-none" title="No LOINC mapping — using canonical ID">—</span></td><td class="cell scanned"><span class="gv">0.11</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td><td class="cell cell-empty">—</td></tr>
+<tr><td class="name-cell"><strong>Lipase</strong><span class="unit">U/L</span><span class="desc">Pancreas enzyme; more specific than amylase</span><span class="loinc" title="LOINC 3040-3: Lipase [Enzymatic activity/volume] in Serum or Plasma">LOINC 3040-3</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">28.3</span><span class="nv">28.3</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">26</span><span class="nv">26</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Rheumatoid Factor</strong><span class="unit">IU/mL</span><span class="desc">RA antibody; positive without RA is common</span><span class="loinc" title="LOINC 11572-5: Rheumatoid factor [Units/volume] in Serum or Plasma">LOINC 11572-5</span></td><td class="cell scanned"><span class="gv">—</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-match"><span class="gv">4</span><span class="nv">4</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">10</span><span class="nv">10</span><span class="badge badge-match">✓ match</span></td></tr>
+<tr><td class="name-cell"><strong>Total IgE</strong><span class="unit">IU/mL</span><span class="desc">Allergy antibody; high = allergic tendency</span><span class="loinc" title="LOINC 19113-0: IgE [Units/volume] in Serum or Plasma">LOINC 19113-0</span></td><td class="cell scanned"><span class="gv">43.42</span><span class="badge badge-scan">scanned</span></td><td class="cell cell-empty">—</td><td class="cell cell-match"><span class="gv">109</span><span class="nv">109</span><span class="badge badge-match">✓ match</span></td><td class="cell cell-match"><span class="gv">71.2</span><span class="nv">71.2</span><span class="badge badge-match">✓ match</span></td></tr>
+
+</tbody>
+</table>
+</div>
+
+<p class="foot">† <strong>Bold value</strong> = gold standard (from v2_unified_programmatic.json, manually verified)&nbsp;·&nbsp;
+<strong>↳ value</strong> = fresh pdfplumber extraction from test_uploads/nikhil_baseline/&nbsp;·&nbsp;
+2018 Hiranandani is scanned — no re-extraction without Claude Vision API key &nbsp;·&nbsp;
+<strong>LOINC</strong> codes from LOINC v2.82 (89/90 canonical markers mapped; gold standard for cross-lab biomarker identification)</p>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  user: {name:"Nikhil Garg",dob:"1992-03-01",sex:"male",panels:["Dec 2018","Jul 2021","Sep 2025","Mar 2026"]},
+  categories: [
+  {id:"blood",label:"Blood Count & Iron Health",desc:"Red cells, white cells, platelets and iron stores. Your oxygen delivery and immune army."},
+  {id:"cardio",label:"Cardiovascular Risk",desc:"Cholesterol, inflammation and key ratios. Your heart and artery health at a glance."},
+  {id:"diabetes",label:"Metabolic & Diabetes",desc:"Blood sugar, insulin and metabolic health. Catches diabetes and insulin resistance early."},
+  {id:"liver",label:"Liver Function",desc:"Enzymes and proteins that show how your liver is working. Catches damage before symptoms."},
+  {id:"kidney",label:"Kidney Function & Electrolytes",desc:"Filtration rate and mineral balance. Essential for organ health and heart rhythm."},
+  {id:"thyroid",label:"Thyroid & Autoimmune",desc:"Thyroid signals and hormone levels. Controls energy, weight and metabolism."},
+  {id:"hormones",label:"Hormonal Health",desc:"Sex hormones, adrenal markers and cycle signals. Drives energy, mood and vitality."},
+  {id:"nutrients",label:"Vitamins & Minerals",desc:"Micronutrient levels. Deficiencies are common, fixable, and impactful."},
+  {id:"cancer",label:"Cancer Markers",desc:"Screening markers. Stable low trends across years are reassuring."}
+  ],
+  markers: {
+  blood:[
+    {name:"Haemoglobin",desc:"Carries oxygen from your lungs to every cell. Low = tired, breathless or pale.",unit:"g/dL",okLo:13.5,okHi:17.5,wLo:12.5,wHi:18.5,dir:"neutral",tg:"neutral",vals:[14.3,14.0,13.8,13.6],src:"Normal 13.5–17.5 g/dL (men)"},
+    {name:"Hematocrit",desc:"% of your blood that\'s red cells. Mirrors haemoglobin.",unit:"%",okLo:41,okHi:53,wLo:38,wHi:56,dir:"neutral",tg:"neutral",vals:[45.3,43.2,41.9,41.0],src:"Normal 41–53% (men)"},
+    {name:"WBC Count",desc:"Total immune cells. High = your body is fighting something.",unit:"×10³/µL",okLo:4.5,okHi:11,wLo:3.5,wHi:12,dir:"neutral",tg:"neutral",vals:[3.87,3.76,4.67,2.8],src:"Normal 4.5–11 ×10³/µL"},
+    {name:"Platelet Count",desc:"Tiny clotting fragments. Low = you bruise easily and bleed longer.",unit:"×10³/µL",okLo:150,okHi:400,wLo:100,wHi:450,dir:"neutral",tg:"neutral",vals:[149.0,145.0,176.0,151.0],src:"Normal 150–400 ×10³/µL"},
+    {name:"Neutrophils",desc:"Front-line bacteria fighters. High = infection or stress.",unit:"%",okLo:40,okHi:75,wLo:30,wHi:80,dir:"neutral",tg:"neutral",vals:[48.0,47.7,45.1,36.7],src:"Normal 40–75%"},
+    {name:"Lymphocytes",desc:"Smart immune cells. Low = body is suppressed or recovering.",unit:"%",okLo:20,okHi:45,wLo:15,wHi:50,dir:"neutral",tg:"neutral",vals:[45.0,39.6,44.1,47.5],src:"Normal 20–45%"},
+    {name:"Iron (Serum)",desc:"Iron floating in blood right now. Fluctuates with meals.",unit:"µg/dL",okLo:60,okHi:170,wLo:50,wHi:200,dir:"neutral",tg:"neutral",vals:[null,84.0,54.0,121.0],src:"Normal 60–170 µg/dL"},
+    {name:"Ferritin",desc:"How much iron you have stored. The most reliable iron test.",unit:"ng/mL",okLo:50,okHi:200,wLo:20,wHi:300,dir:"neutral",tg:"neutral",vals:[null,97.7,126.7,207.0],src:"Optimal 50–200 ng/mL (men)"},
+    {name:"TIBC",desc:"How much more iron your blood could carry. High = iron deficiency.",unit:"µg/dL",okLo:250,okHi:370,wLo:200,wHi:400,dir:"neutral",tg:"neutral",vals:[null,264.32,261.6,239.0],src:"Normal 250–370 µg/dL"},
+    {name:"Transferrin Sat.",desc:"% of iron carrier that\'s loaded. Low = iron deficiency.",unit:"%",okLo:20,okHi:50,wLo:15,wHi:60,dir:"neutral",tg:"neutral",vals:[null,32.0,20.64,50.63],src:"Optimal 20–50%"}
+  ],
+  cardio:[
+    {name:"Total Cholesterol",desc:"Total cholesterol. Look at LDL and HDL for the full picture.",unit:"mg/dL",okLo:0,okHi:200,wLo:0,wHi:239,dir:"lower",tg:"down",vals:[141.0,150.93,156.0,186.0],src:"Desirable <200 · borderline 200–239"},
+    {name:"LDL Cholesterol",desc:"The sticky cholesterol that clogs arteries. Lower is safer.",unit:"mg/dL",okLo:0,okHi:100,wLo:0,wHi:130,dir:"lower",tg:"down",vals:[80.2,89.17,91.0,111.3],src:"Optimal <100 · near-optimal 100–129"},
+    {name:"HDL Cholesterol",desc:"The cleanup cholesterol. Higher = more artery protection.",unit:"mg/dL",okLo:60,okHi:999,wLo:40,wHi:999,dir:"higher",tg:"up",vals:[38.0,47.86,49.0,63.0],src:"Optimal >60 · borderline 40–60"},
+    {name:"Non-HDL Cholesterol",desc:"All harmful cholesterol combined. Better heart risk predictor than LDL alone.",unit:"mg/dL",okLo:0,okHi:130,wLo:0,wHi:160,dir:"lower",tg:"down",vals:[null,null,106.4,122.7],src:"Optimal <130 mg/dL"},
+    {name:"Triglycerides",desc:"Blood fats from sugar and carbs. High = poor diet or insulin resistance.",unit:"mg/dL",okLo:0,okHi:100,wLo:0,wHi:150,dir:"lower",tg:"down",vals:[114.0,70.88,59.0,57.0],src:"Optimal <100 · borderline 100–150"},
+    {name:"Lp(a)",desc:"Genetic CVD risk factor. Can\'t be changed by diet alone.",unit:"mg/dL",okLo:0,okHi:20,wLo:0,wHi:30,dir:"lower",tg:"down",vals:[null,null,13.5,25.61],src:"Optimal <20 · borderline 20–30"},
+    {name:"Apolipoprotein B",desc:"Counts every harmful cholesterol particle. Best heart risk number.",unit:"mg/dL",okLo:0,okHi:80,wLo:0,wHi:100,dir:"lower",tg:"down",vals:[null,null,75.0,86.0],src:"Optimal <80 · borderline 80–100"},
+    {name:"hs-CRP",desc:"Silent artery inflammation. Under 1 is ideal for heart protection.",unit:"mg/L",okLo:0,okHi:1.0,wLo:0,wHi:3.0,dir:"lower",tg:"down",vals:[null,null,0.2,0.18],src:"Low risk <1.0 · average 1–3 · high >3"},
+    {name:"Homocysteine",desc:"Damages artery walls when elevated. Treat with B vitamins.",unit:"µmol/L",okLo:0,okHi:10,wLo:0,wHi:15,dir:"lower",tg:"down",vals:[null,null,13.24,13.6],src:"Optimal <10 · borderline 10–15"},
+    {name:"Chol / HDL Ratio",desc:"Total cholesterol divided by HDL. A quick cardiovascular risk summary.",unit:"ratio",okLo:0,okHi:3.5,wLo:0,wHi:5.0,dir:"lower",tg:"down",vals:[3.71,3.15,3.18,2.95],src:"Optimal <3.5 · risk >5.0 (calculated)"},
+    {name:"LDL / HDL Ratio",desc:"LDL divided by HDL. Lower is safer.",unit:"ratio",okLo:0,okHi:2.0,wLo:0,wHi:3.5,dir:"lower",tg:"down",vals:[2.11,1.86,1.86,1.77],src:"Optimal <2.0 · risk >3.5 (calculated)"},
+    {name:"Trig / HDL Ratio",desc:"Triglycerides divided by HDL. High (>3.5) = strong insulin resistance signal.",unit:"ratio",okLo:0,okHi:2.0,wLo:0,wHi:3.5,dir:"lower",tg:"down",vals:[3.0,1.48,1.2,0.9],src:"Optimal <2.0 · >3.5 = insulin resistance signal (calculated)"}
+  ],
+  diabetes:[
+    {name:"Fasting Glucose",desc:"Blood sugar after 8 hours without eating. First test for diabetes.",unit:"mg/dL",okLo:70,okHi:99,wLo:60,wHi:125,dir:"neutral",tg:"neutral",vals:[null,82.8,93.69,88.0],src:"Normal 70–99 · pre-diabetes 100–125"},
+    {name:"HbA1c",desc:"Your average blood sugar over 3 months. Under 5.7% is normal.",unit:"%",okLo:4.5,okHi:5.6,wLo:4.0,wHi:6.4,dir:"neutral",tg:"neutral",vals:[null,5.3,5.3,5.7],src:"Normal <5.7% · pre-diabetes 5.7–6.4%"},
+    {name:"Fasting Insulin",desc:"Insulin level when you haven\'t eaten. High = earliest sign of insulin resistance.",unit:"µIU/mL",okLo:2,okHi:8,wLo:1,wHi:15,dir:"neutral",tg:"neutral",vals:[null,null,2.13,2.97],src:"Optimal 2–8 · high >15 = insulin resistance"},
+    {name:"Uric Acid",desc:"Waste product. Too high = gout risk and metabolic warning.",unit:"mg/dL",okLo:3.5,okHi:7.2,wLo:2.5,wHi:8.5,dir:"neutral",tg:"neutral",vals:[null,7.29,6.02,6.1],src:"Normal 3.5–7.2 mg/dL (men)"},
+    {name:"HOMA-IR",desc:"Insulin resistance score calculated from glucose and insulin. Optimal < 1.5.",unit:"index",okLo:0,okHi:1.5,wLo:0,wHi:3.0,dir:"lower",tg:"down",vals:[null,null,0.493,0.645],src:"Optimal <1.5 · insulin resistance >3.0 (Glucose × Insulin ÷ 405)"}
+  ],
+  liver:[
+    {name:"ALT (SGPT)",desc:"Enzyme that leaks when liver cells are damaged. The key liver check.",unit:"U/L",okLo:0,okHi:35,wLo:0,wHi:55,dir:"lower",tg:"down",vals:[28.0,18.0,24.2,28.0],src:"Optimal <35 · borderline 35–55"},
+    {name:"AST (SGOT)",desc:"Liver + muscle enzyme. High alongside ALT = liver stress.",unit:"U/L",okLo:0,okHi:35,wLo:0,wHi:50,dir:"lower",tg:"down",vals:[22.0,19.0,20.0,28.0],src:"Optimal <35 · borderline 35–50"},
+    {name:"GGT",desc:"Liver enzyme sensitive to alcohol and fatty liver.",unit:"U/L",okLo:0,okHi:30,wLo:0,wHi:55,dir:"lower",tg:"down",vals:[17.0,17.0,12.0,17.0],src:"Optimal <30 · borderline 30–55"},
+    {name:"Alkaline Phosphatase",desc:"Liver/bone enzyme. High = bile duct blockage or bone issue.",unit:"U/L",okLo:35,okHi:115,wLo:20,wHi:130,dir:"neutral",tg:"neutral",vals:[68.0,46.0,45.5,55.0],src:"Normal 35–115 U/L"},
+    {name:"Bilirubin (Total)",desc:"Yellow pigment from old red cells. Mild rise is often harmless.",unit:"mg/dL",okLo:0.2,okHi:1.0,wLo:0.1,wHi:1.2,dir:"neutral",tg:"neutral",vals:[0.21,0.53,0.3,0.49],src:"Normal 0.2–1.0 mg/dL"},
+    {name:"Albumin",desc:"Liver\'s main protein. Low = poor liver function or nutrition.",unit:"g/dL",okLo:3.8,okHi:5.0,wLo:3.5,wHi:5.2,dir:"neutral",tg:"neutral",vals:[4.0,4.8,4.25,4.58],src:"Optimal 3.8–5.0 g/dL"},
+    {name:"Globulin",desc:"Immune proteins. High = infection or immune system overactivity.",unit:"g/dL",okLo:2.0,okHi:3.5,wLo:1.5,wHi:4.0,dir:"neutral",tg:"neutral",vals:[2.4,2.0,2.5,2.07],src:"Normal 2.0–3.5 g/dL"},
+    {name:"A/G Ratio",desc:"Albumin divided by Globulin. Low = liver or immune system issue.",unit:"ratio",okLo:1.1,okHi:2.5,wLo:0.9,wHi:3.0,dir:"neutral",tg:"neutral",vals:[1.67,null,null,2.2],src:"Normal 1.1–2.5 (Albumin ÷ Globulin)"}
+  ],
+  kidney:[
+    {name:"Creatinine",desc:"Muscle waste your kidneys filter out. High = kidneys struggling.",unit:"mg/dL",okLo:0.7,okHi:1.2,wLo:0.6,wHi:1.3,dir:"neutral",tg:"neutral",vals:[0.9,1.11,1.16,1.35],src:"Normal 0.7–1.2 mg/dL (men)"},
+    {name:"eGFR",desc:"How many mL of blood your kidneys clean per minute. Below 60 = concern.",unit:"mL/min",okLo:90,okHi:130,wLo:60,wHi:999,dir:"higher",tg:"up",vals:[null,null,85.0,71.0],src:"Normal ≥90 · mild decrease 60–89"},
+    {name:"Blood Urea / BUN",desc:"Protein waste. High = kidney stress, dehydration or high protein diet.",unit:"mg/dL",okLo:7,okHi:18,wLo:5,wHi:25,dir:"neutral",tg:"neutral",vals:[null,22.68,17.86,19.0],src:"Optimal 7–18 mg/dL"},
+    {name:"Sodium",desc:"Main blood salt. Controls fluid balance.",unit:"mmol/L",okLo:136,okHi:145,wLo:130,wHi:150,dir:"neutral",tg:"neutral",vals:[null,139.0,139.2,147.0],src:"Normal 136–145 mmol/L"},
+    {name:"Potassium",desc:"Cardiac mineral. Too high or low = heart rhythm risk.",unit:"mmol/L",okLo:3.5,okHi:5.0,wLo:3.0,wHi:5.5,dir:"neutral",tg:"neutral",vals:[null,4.4,null,4.5],src:"Normal 3.5–5.0 mmol/L"},
+    {name:"Calcium",desc:"Bone, nerve and muscle mineral. Tightly regulated.",unit:"mg/dL",okLo:8.8,okHi:10.2,wLo:8.0,wHi:10.6,dir:"neutral",tg:"neutral",vals:[null,10.32,9.17,9.3],src:"Normal 8.8–10.2 mg/dL"}
+  ],
+  thyroid:[
+    {name:"TSH",desc:"Brain\'s signal to the thyroid. High = thyroid too slow; low = too fast.",unit:"µIU/mL",okLo:0.5,okHi:2.5,wLo:0.3,wHi:4.5,dir:"neutral",tg:"neutral",vals:[0.99,0.87,1.6,0.842],src:"Functional optimal 0.5–2.5"},
+    {name:"Free T4",desc:"Storage thyroid hormone your body converts to active T3.",unit:"ng/dL",okLo:0.8,okHi:1.8,wLo:0.6,wHi:2.0,dir:"neutral",tg:"neutral",vals:[null,1.43,null,1.45],src:"Optimal 0.8–1.8 ng/dL"},
+    {name:"Free T3",desc:"Active thyroid hormone. Drives metabolism, energy and temperature.",unit:"pg/mL",okLo:2.0,okHi:4.4,wLo:1.5,wHi:5.0,dir:"neutral",tg:"neutral",vals:[null,null,null,2.94],src:"Optimal 2.0–4.4 pg/mL"}
+  ],
+  hormones:[
+    {name:"Testosterone",desc:"Key building hormone. Controls muscle, libido, mood and bone density.",unit:"ng/dL",okLo:500,okHi:900,wLo:400,wHi:1100,dir:"neutral",tg:"neutral",vals:[null,664.88,986.46,646.0],src:"Optimal 500–900 ng/dL (men)"},
+    {name:"SHBG",desc:"Protein that locks sex hormones. High = less free testosterone available.",unit:"nmol/L",okLo:18,okHi:54,wLo:10,wHi:65,dir:"neutral",tg:"neutral",vals:[null,null,null,63.3],src:"Normal 18–54 nmol/L (men)"},
+    {name:"DHEA-S",desc:"Adrenal hormone raw material. Declines with age and chronic stress.",unit:"µg/dL",okLo:200,okHi:450,wLo:150,wHi:500,dir:"neutral",tg:"neutral",vals:[null,null,150.73,235.0],src:"Optimal 200–450 µg/dL (men, 30s)"},
+    {name:"Estradiol",desc:"Main oestrogen. Affects cycles, bones, mood and heart health.",unit:"pg/mL",okLo:10,okHi:40,wLo:5,wHi:60,dir:"neutral",tg:"neutral",vals:[null,null,10.0,5.0],src:"Optimal 10–40 pg/mL (men)"},
+    {name:"Cortisol (AM)",desc:"Morning stress hormone. High = chronic stress; low = adrenal fatigue.",unit:"µg/dL",okLo:6,okHi:18,wLo:5,wHi:23,dir:"neutral",tg:"neutral",vals:[null,null,17.41,8.35],src:"Optimal 6–18 µg/dL at 8am"},
+    {name:"LH",desc:"Pituitary signal that triggers ovulation or testosterone production.",unit:"mIU/mL",okLo:1.7,okHi:8.0,wLo:1.0,wHi:10,dir:"neutral",tg:"neutral",vals:[null,null,null,5.71],src:"Normal 1.7–8.0 mIU/mL (men)"},
+    {name:"FSH",desc:"Pituitary signal for egg or sperm maturation.",unit:"mIU/mL",okLo:1.5,okHi:12,wLo:1.0,wHi:15,dir:"neutral",tg:"neutral",vals:[null,null,null,3.82],src:"Normal 1.5–12 mIU/mL (men)"}
+  ],
+  nutrients:[
+    {name:"Vitamin D",desc:"Sunshine vitamin. Low = weak bones, low mood, poor immunity.",unit:"ng/mL",okLo:40,okHi:65,wLo:30,wHi:80,dir:"neutral",tg:"neutral",vals:[null,39.67,33.41,37.6],src:"Optimal 40–65 · insufficient 20–39"},
+    {name:"Vitamin B12",desc:"Nerve vitamin. Low = tingling, fatigue and brain fog.",unit:"pg/mL",okLo:400,okHi:900,wLo:200,wHi:1200,dir:"neutral",tg:"neutral",vals:[null,581.29,448.0,602.0],src:"Optimal 400–900 · borderline 200–400"},
+    {name:"Folate (B9)",desc:"Cell-making B vitamin. Critical during pregnancy.",unit:"ng/mL",okLo:5,okHi:20,wLo:3,wHi:25,dir:"neutral",tg:"neutral",vals:[null,12.53,0.4,6.34],src:"Optimal 5–20 ng/mL"},
+    {name:"Magnesium",desc:"Controls 300+ processes — sleep, stress, cramps. Often quietly low.",unit:"mg/dL",okLo:2.0,okHi:2.8,wLo:1.9,wHi:3.0,dir:"neutral",tg:"neutral",vals:[null,null,1.9,null],src:"Optimal 2.0–2.8 mg/dL"},
+    {name:"Zinc",desc:"Immune mineral. Low = frequent colds and slow healing.",unit:"µg/dL",okLo:80,okHi:120,wLo:60,wHi:150,dir:"neutral",tg:"neutral",vals:[null,null,92.67,null],src:"Optimal 80–120 µg/dL"},
+    {name:"Copper",desc:"Trace mineral for energy and antioxidant defence.",unit:"µg/dL",okLo:63,okHi:135,wLo:50,wHi:150,dir:"neutral",tg:"neutral",vals:[null,null,89.75,null],src:"Normal 63–135 µg/dL"}
+  ],
+  cancer:[
+    {name:"PSA",desc:"Prostate protein. Rises with cancer, inflammation or age. Male only.",unit:"ng/mL",okLo:0,okHi:1.0,wLo:0,wHi:2.5,dir:"lower",tg:"down",vals:[null,0.553,0.73,0.61],src:"Optimal <1.0 ng/mL (under 40) · concern >2.5"},
+    {name:"CEA",desc:"GI/lung cancer protein. For monitoring, not initial screening.",unit:"ng/mL",okLo:0,okHi:2.5,wLo:0,wHi:5.0,dir:"lower",tg:"down",vals:[null,0.5,null,1.61],src:"Normal <2.5 non-smoker · watch 2.5–5.0"},
+    {name:"CA 19-9",desc:"Pancreatic cancer marker. Non-specific — not a screening test.",unit:"U/mL",okLo:0,okHi:20,wLo:0,wHi:37,dir:"lower",tg:"down",vals:[null,null,null,null],src:"Optimal <20 · borderline 20–37 U/mL",nm:true},
+    {name:"AFP",desc:"Liver/germ cell cancer protein.",unit:"IU/mL",okLo:0,okHi:4.0,wLo:0,wHi:5.5,dir:"lower",tg:"down",vals:[null,1.3,1.31,null],src:"Normal <4.0 IU/mL"}
+  ]
+  }
+};
+
+const DATA = DEFAULT_DATA;
+const u = DATA.user;
+document.getElementById('user-name').textContent = u.name;
+document.getElementById('pg-title').textContent  = u.name + ' — health timeline';
+document.getElementById('pg-sub').textContent    = [
+  u.sex==='male'?'Male':'Female', calcAge(u.dob),
+  u.panels.length + ' panels: ' + u.panels.join(' · ')
+].filter(Boolean).join(' · ');
+document.getElementById('banner-date').textContent = 'Last updated: ' + u.panels[u.panels.length-1];
+
+const allMarkers = [];
+Object.entries(DATA.markers).forEach(([cid,arr]) => arr.forEach(m => allMarkers.push({...m,cid})));
+const measuredCount = allMarkers.filter(m => !m.nm).length;
+document.getElementById('banner-count').textContent = measuredCount;
+
+function calcAge(dob) {
+  if (!dob) return '';
+  const b = new Date(dob), n = new Date();
+  return Math.floor((n-b)/3.156e10) + '';
+}
+
+/* ── Score pills ── */
+const ZC = {
+  ok:    {val:'val-ok',   line:'#1D9E75',st:'st-ok',   lbl:'Optimal'},
+  watch: {val:'val-watch',line:'#C47B00',st:'st-watch',lbl:'Monitor'},
+  attn:  {val:'val-attn', line:'#C0430F',st:'st-attn', lbl:'Attention'},
+  na:    {val:'val-na',   line:'#B4B2A9',st:'st-na',   lbl:'No data'}
+};
+const B_OK='rgba(29,158,117,0.11)',B_WATCH='rgba(196,123,0,0.09)',B_ATTN='rgba(192,67,15,0.08)';
+const YRS = u.panels.map(p => "'" + p.slice(-2));
+
+function nv(v){return (v===null||v===undefined)?null:(typeof v==='string'?parseFloat(v):v);}
+function zone(v,m){
+  const n=nv(v);
+  if(n===null||isNaN(n)) return 'na';
+  const {okLo,okHi,wLo,wHi,dir,highOk}=m;
+  const eOH=okHi===999?Infinity:okHi, eWH=wHi===999?Infinity:wHi;
+  if(dir==='lower')  {if(n<=eOH) return 'ok'; if(n<=eWH) return 'watch'; return 'attn';}
+  if(dir==='higher') {if(n>=okLo) return 'ok'; if(n>=wLo) return 'watch'; return 'attn';}
+  if(n>=okLo&&n<=eOH) return 'ok';
+  if(highOk&&n>eOH&&n<=eWH) return 'ok';
+  if((n>=wLo&&n<okLo)||(n>eOH&&n<=eWH)) return 'watch';
+  return 'attn';
+}
+function latestKnown(m){
+  for(let i=m.vals.length-1;i>=0;i--){const n=nv(m.vals[i]);if(n!==null&&!isNaN(n)) return {v:n,i,z:zone(m.vals[i],m)};}
+  return null;
+}
+function latestZone(m){const e=latestKnown(m);return e?e.z:'na';}
+function fmt(n){
+  if(n>=10000) return (Math.round(n/100)/10)+'k';
+  if(n>=100)   return String(Math.round(n));
+  if(n>=10)    return (Math.round(n*10)/10).toFixed(1);
+  return (Math.round(n*100)/100).toFixed(2).replace(/\.?0+$/,'');
+}
+function getTrend(m){
+  const pts=m.vals.map(nv).filter(v=>v!==null);
+  if(pts.length<2) return null;
+  const prev=pts[pts.length-2],curr=pts[pts.length-1];
+  const pct=Math.round(Math.abs((curr-prev)/prev)*100);
+  if(pct<2) return {label:'Stable',cls:'tr-flat',arrow:'→'};
+  const up=curr>prev;
+  const good=m.tg==='up'?up:m.tg==='down'?!up:null;
+  return {label:(up?'+':'-')+pct+'%',cls:good===null?'tr-flat':good?'tr-good':'tr-bad',arrow:up?'↑':'↓'};
+}
+function drawChart(svg,m){
+  const W=svg.parentElement.clientWidth||220,H=76;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ns='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{const e=document.createElementNS(ns,t);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));return e;};
+  const vals=m.vals.map(nv),known=vals.filter(v=>v!==null);
+  if(!known.length) return;
+  const okHiN=m.okHi===999?Math.max(...known)*1.45:m.okHi;
+  const wHiN=m.wHi===999?Math.max(...known)*1.75:m.wHi;
+  const allV=[...known,m.wLo,wHiN,m.okLo,okHiN].filter(v=>isFinite(v));
+  const rawMin=Math.min(...allV),rawMax=Math.max(...allV);
+  const sp=rawMax-rawMin||rawMax*0.3||1,pad=sp*0.22;
+  const yMin=Math.max(0,rawMin-pad),yMax=rawMax+pad,yR=yMax-yMin;
+  const PL=2,PR=24,PT=10,PB=14,cW=W-PL-PR,cH=H-PT-PB;
+  const toY=v=>PT+cH*(1-Math.min(1,Math.max(0,(v-yMin)/yR)));
+  const toX=i=>PL+(i/(YRS.length-1||1))*cW;
+  const cl=v=>Math.max(yMin,Math.min(yMax,v));
+  function band(lo,hi,fill){const clo=cl(lo),chi=cl(hi);if(chi<=clo) return;const y1=toY(chi),bh=toY(clo)-y1;if(bh<0.5) return;svg.appendChild(mk('rect',{x:PL,y:y1,width:cW,height:bh,fill,rx:'2'}))};
+  if(m.dir==='lower'){band(wHiN,yMax,B_ATTN);band(okHiN,wHiN,B_WATCH);band(yMin,okHiN,B_OK);}
+  else if(m.dir==='higher'){band(yMin,m.wLo,B_ATTN);band(m.wLo,m.okLo,B_WATCH);band(m.okLo,yMax,B_OK);}
+  else{band(yMin,m.wLo,B_ATTN);band(m.wLo,m.okLo,B_WATCH);band(m.okLo,okHiN,B_OK);band(okHiN,wHiN,B_WATCH);band(wHiN,yMax,B_ATTN);}
+  const refVals=m.dir==='lower'?[okHiN]:m.dir==='higher'?[m.okLo]:[m.okLo,okHiN===999?null:okHiN].filter(v=>v!=null&&isFinite(v));
+  const uY=new Set();
+  refVals.forEach(rv=>{if(rv<=yMin||rv>=yMax) return;const ry=Math.round(toY(rv));if(uY.has(ry)) return;uY.add(ry);const l=mk('text',{x:W-1,y:ry+3,'text-anchor':'end','font-size':'7.5',fill:'#B4B2A9'});l.textContent=fmt(rv);svg.appendChild(l);});
+  const lineCol=ZC[latestZone(m)].line;
+  const pts=vals.map((v,i)=>{return{v,i};}).filter(p=>p.v!==null&&!isNaN(p.v));
+  if(pts.length>=2){let d='';pts.forEach((p,idx)=>{const x=toX(p.i),y=toY(p.v);if(idx===0){d+=`M${x} ${y}`;}else{const pp=pts[idx-1];const cx=(toX(pp.i)+x)/2;d+=` C${cx} ${toY(pp.v)} ${cx} ${y} ${x} ${y}`;}}); svg.appendChild(mk('path',{d,fill:'none',stroke:lineCol,'stroke-width':'2.2','stroke-linecap':'round'}));}
+  vals.forEach((v,i)=>{const n=nv(v);const cx=toX(i);const yl=mk('text',{x:cx,y:H-1,'text-anchor':'middle','font-size':'7',fill:n!==null?'#C8C6BE':'#E8E6E0'});yl.textContent=YRS[i]||'';svg.appendChild(yl);if(n===null||isNaN(n)) return;const cy=toY(n),pc=ZC[zone(v,m)].line;svg.appendChild(mk('circle',{cx,cy,r:'4',fill:pc}));});
+  if(pts.length){const last=pts[pts.length-1];const lv=mk('text',{x:toX(last.i),y:toY(last.v)-7,'text-anchor':'middle','font-size':'8','font-weight':'500',fill:ZC[zone(m.vals[last.i],m)].line});lv.textContent=fmt(last.v);svg.appendChild(lv);}
+}
+function buildCard(m){
+  if(m.nm){
+    const card=document.createElement('div');card.className='card card-nm';
+    card.innerHTML=`<div class="c-name">${m.name}</div><div class="c-desc">${m.desc}</div><div class="c-val-row"><span class="c-val" style="font-size:18px;color:#C8C6BE">—</span><span class="c-unit" style="color:#C8C6BE">${m.unit}</span></div><div class="nm-hint">Not measured yet</div><div class="c-foot" style="margin-top:10px;min-height:32px">${m.src}</div>`;
+    return card;
+  }
+  const lz=latestZone(m),entry=latestKnown(m),trend=getTrend(m),zc=ZC[lz];
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML=`<div class="c-name">${m.name}</div><div class="c-desc">${m.desc}</div><div class="c-val-row"><span class="c-val ${zc.val}">${entry?fmt(entry.v):'—'}</span><span class="c-unit">${m.unit}</span></div><div class="c-status-row"><span class="${zc.st}">${zc.lbl}</span>${trend?`<span class="c-sep">·</span><span class="${trend.cls}">${trend.arrow} ${trend.label}</span>`:''}</div><div class="chart-box"><svg></svg></div><div class="c-foot">${m.src}</div>`;
+  setTimeout(()=>{const s=card.querySelector('svg');if(s) drawChart(s,m);},40);
+  return card;
+}
+function buildGrid(markers){
+  const g=document.createElement('div');g.className='grid';
+  const order={attn:0,watch:1,ok:2,na:3,nm:9};
+  const z=m=>m.nm?'nm':latestZone(m);
+  [...markers].sort((a,b)=>(order[z(a)]??3)-(order[z(b)]??3)).forEach(m=>g.appendChild(buildCard(m)));
+  return g;
+}
+function renderSection(id){
+  const sec=document.getElementById('s-'+id);
+  if(!sec||sec.children.length) return;
+  const cat=DATA.categories.find(c=>c.id===id);
+  if(cat){const d=document.createElement('p');d.className='sec-desc';d.textContent=cat.desc;sec.appendChild(d);}
+  const ms=DATA.markers[id];
+  if(ms&&ms.length){sec.appendChild(buildGrid(ms));}
+  else{const e=document.createElement('p');e.className='empty-msg';e.textContent='No data for this category yet.';sec.appendChild(e);}
+}
+
+/* ── Tabs ── */
+const CAT_IDS = DATA.categories.map(c=>c.id);
+const tabsEl  = document.getElementById('tabs');
+CAT_IDS.forEach((id,i)=>{
+  const cat=DATA.categories.find(c=>c.id===id);
+  const b=document.createElement('button');b.className='tab'+(i===0?' active':'');
+  b.textContent=cat?cat.label:id;
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+    b.classList.add('active');
+    const s=document.getElementById('s-'+id);if(s){s.classList.add('active');renderSection(id);}
+    document.getElementById('fv').style.display='none';
+  };
+  tabsEl.appendChild(b);
+});
+renderSection(CAT_IDS[0]);
+
+/* ── Score pills (clickable zone filters) ── */
+const okMs=allMarkers.filter(m=>latestZone(m)==='ok');
+const wMs =allMarkers.filter(m=>latestZone(m)==='watch');
+const aMs =allMarkers.filter(m=>latestZone(m)==='attn');
+const sr=document.getElementById('score-row');
+
+let activeZone=null; // 'ok'|'watch'|'attn'|null
+
+function clearPillFilter(){
+  activeZone=null;
+  document.querySelectorAll('.spill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('fv').style.display='none';
+  document.getElementById('fv').innerHTML='';
+  document.getElementById('srch').value='';
+  document.querySelectorAll('.sec').forEach((s,i)=>{s.classList.toggle('active',i===0);});
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',i===0);});
+}
+
+function applyPillFilter(zone,pill){
+  // If clicking the already-active pill → clear filter
+  if(activeZone===zone){clearPillFilter();return;}
+  activeZone=zone;
+  document.querySelectorAll('.spill').forEach(p=>p.classList.remove('active'));
+  pill.classList.add('active');
+  // Hide category tabs & sections; show filter view
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('srch').value='';
+  const fv=document.getElementById('fv');
+  fv.innerHTML='';fv.style.display='block';
+  const hits=allMarkers.filter(m=>latestZone(m)===zone);
+  if(hits.length){fv.appendChild(buildGrid(hits));}
+  else{fv.innerHTML='<p class="empty-msg">No markers in this category.</p>';}
+}
+
+[[okMs.length,'Optimal','sp-ok','ok'],[wMs.length,'Monitor','sp-watch','watch'],[aMs.length,'Attention','sp-attn','attn']].forEach(([n,lbl,cls,zone])=>{
+  const p=document.createElement('div');p.className='spill '+cls;
+  p.innerHTML=`<span class="sp-n">${n}</span> ${lbl}`;
+  p.addEventListener('click',()=>applyPillFilter(zone,p));
+  sr.appendChild(p);
+});
+
+/* ── Search ── */
+document.getElementById('srch').addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  // Clear any active pill filter when user starts typing
+  if(activeZone){activeZone=null;document.querySelectorAll('.spill').forEach(p=>p.classList.remove('active'));}
+  if(!q){
+    document.getElementById('fv').style.display='none';
+    document.getElementById('fv').innerHTML='';
+    document.querySelectorAll('.sec').forEach((s,i)=>{s.classList.toggle('active',i===0);});
+    document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',i===0);});
+    return;
+  }
+  const hits=allMarkers.filter(m=>m.name.toLowerCase().includes(q)||m.desc.toLowerCase().includes(q));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const fv=document.getElementById('fv');
+  fv.innerHTML='';fv.style.display='block';
+  if(hits.length){fv.appendChild(buildGrid(hits));}
+  else{fv.innerHTML='<p class="empty-msg">No matches found.</p>';}
+});
+
+/* ── View switcher ── */
+function switchView(id,btn){
+  document.querySelectorAll('.vt').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vp-'+id).classList.add('active');
+}
+</script>
+</body>
+</html>
